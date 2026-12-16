@@ -23,11 +23,11 @@ Findings:
 
 1. Two of three seeds dock on 88–93% of unseen descents with at most 1% crashes. Seeds 0 and 2 pass the 200-point benchmark (100-episode rolling mean) at 349k and 429k steps.
 2. **Reward hacking was observed.** Between 75k and 200k steps, 83–100% of training episodes ended in the 1,000-step time-out: the agent hovered to avoid the −100 crash penalty. Seed 1 never left that phase.
-3. **Mitigation experiment** (`configs/dqn_timecost.yaml`, −0.1 reward per step during training only): mean on-pad 58 ± 34% vs. 62 ± 50% for the default reward. With 3 seeds per run the difference is within noise; each run has one seed stuck hovering.
+3. **Mitigation experiment** (`configs/dqn_timecost.yaml`, −0.1 reward per step during training only): mean on-pad 58 ± 34% vs. 62 ± 50% for the default reward; Welch t-test p = 0.92 with 3 seeds per run, so no detectable difference. Each run has one hover-dominated seed.
 4. **Checkpoint selection mattered most.** Final weights docked 25 ± 42% on average (seed 0's final weights hover in 99% of tests); validation-selected checkpoints docked 62 ± 50%.
 5. **Robustness.** With wind the agents never saw in training (wind_power 10–15), on-pad docking of the two landing seeds falls to 31–52% and crashes rise to 37–54%.
 
-Every number above is produced by `scripts/make_figures.py` from the committed CSV files and written to `results/slide_numbers.json`.
+Every number above is produced by `scripts/make_figures.py` from the committed CSV files and written to `results/slide_numbers.json`. `scripts/verify_claims.py` recomputes the slide claims and writes `results/claims_check.txt`: 95% Wilson intervals (seed 0: 80–93%, seed 2: 86–97% on pad), a Welch t-test for the mitigation run (p = 0.92, n = 3 per run) and the measured inference latency (≈26 µs median per decision, 1 CPU thread).
 
 ## Method
 
@@ -57,6 +57,7 @@ python src/evaluate.py --run timecost --no-random     # mitigation run on the sa
 python scripts/record_gifs.py                         # early vs. trained rollout GIFs
 python scripts/behaviour_stats.py                     # action statistics quoted in the presentation
 python scripts/make_figures.py                        # all figures + results/slide_numbers.json
+python scripts/verify_claims.py                       # re-checks every number quoted on the slides, CIs, t-test, latency
 ```
 
 Run time: about 8 minutes per seed with three seeds in parallel on 2 CPU cores. Small numerical differences across machines and library builds are expected.
