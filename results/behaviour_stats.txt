@@ -1,0 +1,4 @@
+on-pad landings analysed: 16 of 20
+main-engine share of steps: first third 0.51, last third 0.27
+no-thrust share after both legs touch: 0.74
+side-engine share of all steps: 0.17

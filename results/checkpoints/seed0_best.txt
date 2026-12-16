@@ -1,0 +1,1 @@
+step=400000 val_on_pad_pct=100.0 val_mean_return=239.29

@@ -1,0 +1,44 @@
+# Mitigation experiment: identical to dqn.yaml except a per-step time cost in the TRAINING reward.
+# Evaluation always uses the unmodified environment reward and the same outcome rules.
+# DQN configuration for LunarLander-v2 (gymnasium 0.29.1).
+# Every value here is the value shown on the slides.
+env_id: LunarLander-v2
+run_name: timecost      # reward-hacking mitigation run
+step_penalty: 0.1         # -0.1 per step during training only: a 1,000-step hover costs an extra 100
+
+# Network: 8 inputs -> 64 -> 64 -> 4 Q-values, ReLU, linear output
+hidden_sizes: [64, 64]
+
+# Optimisation
+optimizer: adam
+learning_rate: 0.0005      # standard Adam step for small MLPs on this task
+loss: huber                # robust to large TD errors from +/-100 terminal rewards
+grad_clip_norm: 10.0
+batch_size: 64
+
+# RL
+gamma: 0.99                # effective horizon ~100 steps; dense shaping carries the signal
+total_steps: 500000        # training budget per seed
+learning_starts: 10000     # random-policy warm-up before the first update
+train_freq: 4              # one gradient step every 4 environment steps
+target_sync_steps: 1000    # hard copy online -> target network
+
+# Replay
+buffer_size: 100000
+
+# Exploration (linear epsilon-greedy)
+eps_start: 1.0
+eps_end: 0.05
+eps_decay_steps: 50000     # 10% of the training budget
+
+# Checkpoint selection on validation seeds (never on test seeds)
+eval_every_steps: 25000
+val_seeds_start: 5000
+val_episodes: 20
+
+# Final test on unseen seeds
+test_seeds_start: 10000
+test_episodes: 100
+
+# Training seeds
+train_seeds: [0, 1, 2]
